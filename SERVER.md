@@ -5,8 +5,8 @@ The VPS is run on an Ubuntu service without any kind of graphical UI.  Most inte
 
 ## Contents:
 
-### [Connecting to the Server](#connecting-to-the-server)
-### [Basic Server Commands](#basic-server-commands)
+[Connecting to the Server](#connecting-to-the-server)\
+[Basic Server Commands](#basic-server-commands)
 
 ## Connecting to the Server
 ([back to top](#contents))

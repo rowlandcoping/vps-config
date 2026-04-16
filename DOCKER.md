@@ -9,9 +9,9 @@ The majority of services on this VPS run inside Docker containers.  This archite
 
 ## Contents:
 
-### [Installing Docker](#installing-docker)
-### [Basic Docker Commands](#basic-docker-commands)
-### [Deploying Applications from Github](#deploying-applications-from-github)
+[Installing Docker](#installing-docker)\
+[Basic Docker Commands](#basic-docker-commands)\
+[Deploying Applications from Github](#deploying-applications-from-github)
 
 ## Installing Docker
 ([back to top](#contents))
