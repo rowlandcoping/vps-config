@@ -5,10 +5,19 @@
 #### - Connecting to the Server
 #### - Basic Server Commands
 
-## [Docker](DOCKER.md)
+## [Docker Applications](DOCKER.md)
 
-#### - Installing Docker and Basic Docker Commands
-#### - Deploying Applications from Github
+#### - Installing Docker
+#### - Basic Docker Commands
+
+## [Serving Applications to the Web](DEPLOY.md)
+
+#### - Deploying Your Docker Application
+#### - Setting Up Databases
+#### - Setting up Nameservers
+#### - SSL Certificates with Cloudflare
+#### - Nginx Configuration Files
+#### - DNS Settings
 
 ## Wordpress
 
