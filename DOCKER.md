@@ -10,11 +10,10 @@ The majority of services on this VPS run inside Docker containers.  This archite
 ## Contents:
 
 [Installing Docker](#installing-docker)\
-[Basic Docker Commands](#basic-docker-commands)\
-[Setting up Database Containers on Docker Network](#setting-up-databases-in-docker)
+[Basic Docker Commands](#basic-docker-commands)
 
 ## Installing Docker
-([back to top](#contents))
+([back to top](#docker))
 
 The following steps are to install Docker on your local machine in Ubuntu distros - this process worked perfectly for Linux Mint.
 
@@ -57,7 +56,7 @@ The following steps are to install Docker on your local machine in Ubuntu distro
     ```
 
 ## Basic Docker Commands
-([back to top](#contents))
+([back to top](#docker))
 
 Note that in dev the syntax is docker compose but in production the version installed by default uses the older version (docker-compose).  I've used the version that runs on the server for the below (at least until I update it).
 
@@ -135,3 +134,4 @@ remove a specific image (can run anywhere)
 ```bash
     docker rmi <image-name>
 ```
+([back to top](#docker))

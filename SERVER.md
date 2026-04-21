@@ -9,7 +9,7 @@ The VPS is run on an Ubuntu service without any kind of graphical UI.  Most inte
 [Basic Server Commands](#basic-server-commands)
 
 ## Connecting to the Server
-([back to top](#contents))
+([back to top](#the-headless-server))
 
 You can connect direct to the server from the command line in a Linux or Windowns terminal.  In Ubuntu distros:
 
@@ -26,7 +26,7 @@ You can also connect using VS Code.  Once you are connected you can use it in ex
 For better security / convenience it's worth taking the time to set up key-based authentication.  Which I have not done yet.  Watch this space.
 
 ## Basic Server Commands
-([back to top](#contents))
+([back to top](#the-headless-server))
 
 List files in the current directory (-a includes hidden files):
 ```
@@ -73,3 +73,4 @@ Show file structure (directory):
 ```
 ls -la/<directory>
 ```
+([back to top](#the-headless-server))

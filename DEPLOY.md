@@ -1,4 +1,5 @@
 # Deploying Applications to the Web
+[Return to Main Directory](README.md)
 
 The server uses Cloudflare as a proxy and nginx to serve the various containers. This setup guide covers everything required to get a site up and running online.  Please note that Wordpress Applications have their own (similar but different) deployment/import process which you can find [HERE](WORDPRESS.md). Once deployed you can continue following this guide from the stage [Setting up Nameservers](#setting-up-nameservers).
 
@@ -12,9 +13,11 @@ The server uses Cloudflare as a proxy and nginx to serve the various containers.
 [DNS Settings](#dns-settings)
 
 ## Deploying Your Web Application
-([back to top](#contents))
+([back to top](#deploying-applications-to-the-web))
 
 All applications on the server (barring Wordpress) can now be pulled directly from Github and run without changes due to multi-stage Dockerfile builds.  The only updates are to the .env files (see [Appendix A](APPENDIX-A.md) for individual app notes).
+
+Please note it is highly recommended to test the app and database file you're importing in local dev before deploying to the production server.  The live server is not the place to be troubleshooting your deployment and there is no need with Docker.
 
 ### Create PAT and share it with GitHub
 
@@ -43,7 +46,7 @@ The following is the process based on creating a Personal Access Token which is 
     ```bash
     git clone git@github.com:<username>/<repo-name>.git <folder-name>
     ```
-- Create .env file (using .env.example from the repo) and update with production settings (see [Appendix A](APPENDIX-A.md) for individual app notes).  Keep in mind most apps have kept these changes minimal from dev settings which means copy and paste will be effective.
+- Create .env file (using .env.example from the repo). Leave the database variables (if any) for the [next step](#create-your-database), but otherwise update everything else with production settings (see [Appendix A](APPENDIX-A.md) for individual app notes).  Keep in mind most apps have kept these changes minimal from dev settings which means copy and paste will be effective.  
 - Start the container using the docker-compose command:
     ```bash
         docker-compose up --build -d
@@ -55,14 +58,16 @@ The following is the process based on creating a Personal Access Token which is 
     ```
 - You will then need to update the container. See 'Basic Docker Commands' in the [Docker section](Docker.md) for the correct commands for each use case.
 
+NB at this stage the container for the app will be running, but it won't yet be connecting to anything and nothing will be connecting to it.
+
 ## Setting Up Databases
-([back to top](#contents))
+([back to top](#deploying-applications-to-the-web))
 
 ### Setting up Database Containers in Docker
 
 In order to serve database-based applications (including Wordpress) the first step is to set up database containers.  Three database types (mySQL, postgreSQL, and MongoDB) are set up in the shared-services folder, in folders named mysql, postgres and mongodb respectively.  
 
-- populate the .env with a password (depending on the db type):
+- Populate the .env with a password (depending on the db type):
     ```
     MYSQL_ROOT_PASSWORD=????????
     POSTGRES_PASSWORD=????????
@@ -79,7 +84,7 @@ In order to serve database-based applications (including Wordpress) the first st
 
 ### Create Your Database
 
-Before importing data (if necessary) you will first need to create the database in the container.  The .env file for your application should first contain all of the data the Bash scripts on the server need to do this, because this is also the data it will use to connect to the container.
+Before importing data (if necessary) you will first need to create the database. The .env file for your application should first contain all of the data the Bash scripts on the server need to do this, because this is also the data it will use to connect to the container.
 
 - It is best practice to create a new password for a database user in the terminal (seperate to the one used in dev):
     ```
@@ -109,44 +114,127 @@ Before importing data (if necessary) you will first need to create the database 
     ./mysql-create.sh <database_name> <database_user> <database_password>
     ./postgres-create.sh <database_name> <database_user> <database_password>
     ./mongodb-create.sh <database_name> <database_user> <database_password>
+    ```
 
 ### Importing a Database
 
-This section assumes you already have the database you need to import in the correct format - either a .sql dump file for PostgreSQL or MySQL or a folder for MongoDB.  If you need help exporting the database you require then see [Appendix B](APPENDIX-B.md).
+This section assumes you already have the database you need to import in the correct format - either a .sql dump file for PostgreSQL or MySQL or a folder for MongoDB.  For details on exporting databases see [Appendix B](APPENDIX-B.md).
+
+- All import scripts on the server use the following filepath:
+    ``` 
+    /opt/webapps/backups/<database_type>/<site_name folder>/<database_name>_backup.sql
+    ```
+- If importing an existing backup check that the file exists - otherwise you will need to create the folder first - the folder will have the same name as the database.  If you're not sure what that is, check the app's .env file.
+- Rename the file/folder you wish to import as detailed and copy it to the backup folder, over-writing existing backups where necessary. NB: if you are importing to a directory with existing backups, this latest backup is also contained in the backup file for that day's date so no data will be lost over-writing it:
+    ```
+    PSQL/MySQL: <database_name>_backup.sql
+    MongoDB: <database_name>_backup
+    ```
+- Navigate to the scripts folder and run the appropriate import script.
+    ```
+    ./mysql-import.sh <database_name>
+    ./postgres-import.sh <database_name>
+    ./mongodb-import.sh <database_name>
+    ```
+- In emergencies you can also name the database anything you like as long as you specify it in the import script and place it in the correct backup folder - however using the documented naming convention means the site's backup folder remains clean and it also integrates nicely with existing workflows.
+    ```
+    ./mysql-import.sh <backup_filename>
+    ```
 
 ## Setting up Nameservers
-([back to top](#contents))
+([back to top](#deploying-applications-to-the-web))
 
 I envisage this being the main pain point with new clients (along with access to files for migration).  In a lot of cases people will have no idea what that means, who has access to their domain nameservers, who their domain servers are registered with, or anything else for that matter.
 
 For your own sites, of course, this is straightforward.
 
-1) Establish the registrar of the domain (3rd party site owners only.  Of course YOU know where they are)
-
-In the case of some site owners (assuming they have access to their own domain), they may not necessarily remember where their domain is registered.  A Whois lookup is an easy way of establishing this for them:
-
-- Go to the [Whois Domain Lookup](https://www.whois.com/whois/) and enter the domain
-- Note the registrar in the Registrar Information.
-- Inform the site owner.
+1) Establish the registrar of the domain (3rd party site owners only where necessary.  Of course YOU know where they are)
+    - Go to the [Whois Domain Lookup](https://www.whois.com/whois/) and enter the domain
+    - Note the registrar in the Registrar Information.
+    - Inform the site owner.
 
 2) Set up the new domain on Cloudflare
 
-- [Log in](https://dash.cloudflare.com/login) to Cloudflare.
-- In Account Home click the blue '+ Add' button then 'Connect a domain'
-- Select 'Import DNS records automatically'.  There is a delay when nameservers are changed and this way once the nameservers are updated there will be zero disruption, assuming the site owner still has their own host.
-- In the first instance block AI crawlers.  Enabling this is something to discuss with the site owner.
-- Select continute, then note the cloudflare nameservers.  They will be something like: 
-    ```
-    <nameserver1>.ns.cloudflare.com
-    <nameserver2>.ns.cloudflare.com
-    ```
-- At any time these can be found at DNS/Records for the domain.
+    - [Log in](https://dash.cloudflare.com/login) to Cloudflare.
+    - In Account Home click the blue '+ Add' button then 'Connect a domain'
+    - Select 'Import DNS records automatically'.  There is a delay when nameservers are changed and this way once the nameservers are updated there will be zero disruption, assuming the site owner still has their own host.
+    - In the first instance block AI crawlers.  Enabling this is something to discuss with the site owner.
+    - Select continute, then note the Cloudflare nameservers.  They will be something like: 
+        ```
+        <nameserver1>.ns.cloudflare.com
+        <nameserver2>.ns.cloudflare.com
+        ```
+    - At any time these can be found at DNS/Records for the domain.
+
+3) Point the name-servers at Proxy
+
+    - Log into the website for the registrar of the domain.
+    - Locate the domain in the list of owned domains
+    - Update the nameservers to the Cloudflare servers from the previous step.
+    - This process varies from host to host, but with Namecheap as an example this is located at Domain List/Manage/change drop-down to Custom DNS/ replace namecheap nameservers with the Cloudflare ones.
+
+Once this stage has been completed it can take a while to propogate the DNS changes.  I recommend leaving it 15-30 minutes before checking Cloudflare.  The domain will change to a green tick in the 'Account Home' page once the changes have successfully propogated.
 
 ## SSL Certificates with Cloudflare
-([back to top](#contents))
+([back to top](#deploying-applications-to-the-web))
+
+Once the nameservers are pointing at Cloudflare, you can set up SSL certificates for the Domain.
+
+- Select the Domain in Cloudflare, navigate to SSL/TLS in the left hand menu.
+- Click Origin Server / Create Certificate
+- At this point keep the default options, then click 'Create'. By default a wildcard certificate will be created, covering the main domain and any sub-domains.
+- The next page will display the Origin Certificate and Private Key for the domain.  Leave this window open for now.
+- Navigate to the Nginx folder on the production server.
+- In the 'certs' folder create a .key and a .crt file using the following syntax (use the full domain name here):
+    ```
+    <domain_name>.crt
+    <domain_name>.key
+    ```
+- Copy the Origin Certificate in its entirety into the .crt file (Include -----BEGIN CERTIFICATE----- and -----END CERTIFICATE-----)
+- Copy the Private Key into the .key file in the same way.
+- Save the files, go back into Cloudflare and click 'OK'
 
 ## Nginx Configuration Files
-([back to top](#contents))
+([back to top](#deploying-applications-to-the-web))
+
+- Navigate to the Nginx folder.
+- In the conf.d folder create a new .conf file.  You can call it what you like but it needs to be unique and clearly identifiable to the domain.  I recommend using the main part of the domain name (replacing hyphens with underscores), eg for 'example-site.com':
+    ```
+    <example_site>.conf
+    ```
+- Use [this template](templates/nginx_template.conf) as a base by copying it into the new file.
+- Follow the instructions in the template to set up your new app on the network, then delete the comments.
+- Test new settings in Nginx:
+    ```
+    docker exec <nginx_container_name> nginx -t
+    ```
+- If the test returns no errors restart the nginx service from inside the container - this avoids any downtime
+    ```
+    docker exec <nginx_container_name> nginx -s reload
+    ```
+NB: When any updates are made to the Nginx docker-compose.yml file (eg mounting folders for some reason or other) then the container WILL require a restart - see [Basic Docker Commands](DOCKER.md).
 
 ## DNS Settings
-([back to top](#contents))
+([back to top](#deploying-applications-to-the-web))
+
+Once all these steps have been completed and the app is running, it's time to point requests to the server.
+
+- Log in to Cloudflare, select the domain, go to DNS/Records
+- Add a new A record with the following:
+    ```
+    Type: A
+    Name: @ (or if sub-domain use sub-domain name)
+    IPv4 address: <server_IP>
+    Proxy status: Proxied
+    ```
+- Remove an existing DNS A records pointing at the old server.  NB: When saved the main domain will actually be listed as the full domain, and subdomains are simply the sub-dom name, ie:
+    ```
+    Name: <full_domain_name>
+    OR
+    Name: <sub_domain>
+    ```
+- Test.  
+
+The DNS changes should propoagte pretty much straight away with minimal to zero disruption.  If there are any problems check both the nginx logs and those for the app.
+
+([back to top](#deploying-applications-to-the-web))
