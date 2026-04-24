@@ -19,24 +19,9 @@ All applications on the server (barring Wordpress) can now be pulled directly fr
 
 Please note it is highly recommended to test the app and database file you're importing in local dev before deploying to the production server.  The live server is not the place to be troubleshooting your deployment and there is no need with Docker.
 
-### Create PAT and share it with GitHub
-
-The following is the process based on creating a Personal Access Token which is valid for the root user.  Deploy Keys are per project and might be used for a future stage when auto-deployment is implemented.
-
-- Create an SSH key on the server (in this case we're calling it "vps-deploy")
-    ```bash
-    ssh-keygen -t ed25519 -C "vps-deploy"
-    ```
-- Press enter to select default file location, ignore the randomart image.
-- Retrieve the key from file and copy the terminal output in its entirety (include ssh-ed25519 at the beginning and the name (vps-deploy) at the end):
-    ```bash
-    cat ~/.ssh/id_ed25519.pub
-    ```    
-- In GitHub go to Settings (your account, top right) / SSH and GPG keys / New SSH key
-- Paste the key into the window and save.
-- Test the key (output should be "Hi username! ...")
-
 ### Deploying the Application
+
+If you have yet to set up git, do so following [these instructions](SERVER.md#create-pat-and-share-it-with-github) first.
 
 - Ensure you are in the apps directory:
     ```bash
@@ -56,7 +41,7 @@ The following is the process based on creating a Personal Access Token which is 
     cd /opt/webapps/apps/<folder-name>
     git pull
     ```
-- You will then need to update the container. See 'Basic Docker Commands' in the [Docker section](Docker.md) for the correct commands for each use case.
+- You will then need to update the container. See [Container Actions](DOCKER.md#container-actions) for the correct commands for each use case.
 
 NB at this stage the container for the app will be running, but it won't yet be connecting to anything and nothing will be connecting to it.
 
@@ -212,7 +197,7 @@ Once the nameservers are pointing at Cloudflare, you can set up SSL certificates
     ```
     docker exec <nginx_container_name> nginx -s reload
     ```
-NB: When any updates are made to the Nginx docker-compose.yml file (eg mounting folders for some reason or other) then the container WILL require a restart - see [Basic Docker Commands](DOCKER.md).
+NB: When any updates are made to the Nginx docker-compose.yml file (eg mounting folders for some reason or other) then the container WILL require a restart - see [Basic Docker Commands](DOCKER.md#basic-docker-commands).
 
 ## DNS Settings
 ([back to top](#deploying-applications-to-the-web))
@@ -220,20 +205,20 @@ NB: When any updates are made to the Nginx docker-compose.yml file (eg mounting 
 Once all these steps have been completed and the app is running, it's time to point requests to the server.
 
 - Log in to Cloudflare, select the domain, go to DNS/Records
-- Add a new A record with the following:
+- Add a new 'A' record with the following:
     ```
     Type: A
     Name: @ (or if sub-domain use sub-domain name)
     IPv4 address: <server_IP>
     Proxy status: Proxied
     ```
-- Remove an existing DNS A records pointing at the old server.  NB: When saved the main domain will actually be listed as the full domain, and subdomains are simply the sub-dom name, ie:
+- Remove any existing DNS 'A' records pointing at the old server.  NB: When saved the main domain will actually be listed as the full domain, and subdomains are simply the sub-dom name, ie:
     ```
     Name: <full_domain_name>
     OR
     Name: <sub_domain>
     ```
-- Test.  
+- Test the site.  
 
 The DNS changes should propoagte pretty much straight away with minimal to zero disruption.  If there are any problems check both the nginx logs and those for the app.
 

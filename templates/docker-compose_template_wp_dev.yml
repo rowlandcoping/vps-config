@@ -1,0 +1,20 @@
+services:
+  wordpress:
+    image: wordpress:latest
+    ####ENTER CONTANER NAME USING SYNTAX BELOW####
+    container_name: <site_name>-wp
+    ports:
+      - "${WP_PORT}:80"
+    environment:
+      WORDPRESS_DB_HOST: ${WP_DB_HOST}
+      WORDPRESS_DB_USER: ${WP_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${WP_DB_NAME}
+    volumes:
+      - ./wordpress:/var/www/html
+    networks:
+      - shared-network
+    restart: unless-stopped
+networks:
+  shared-network:
+    external: true

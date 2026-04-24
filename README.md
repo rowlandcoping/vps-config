@@ -1,37 +1,41 @@
 # Server Documentation - Main Directory
 
-## [The Headless Server](SERVER.md)
+## [Setting up the Server](SERVER.md)
 
-#### - Connecting to the Server
-#### - Basic Server Commands
+[Connecting to the Server](SERVER.md#connecting-to-the-server)\
+[Initial Setup](SERVER.md#initial-setup)\
+[Basic Server Commands](SERVER.md#basic-server-commands)\
+[Utility Commands](SERVER.md#utility-commands)
 
 ## [Docker Applications](DOCKER.md)
 
-#### - Installing Docker
-#### - Basic Docker Commands
+[Installing Docker](DOCKER.md#installing-docker)\
+[Basic Docker Commands](DOCKER.md#basic-docker-commands)
 
 ## [Serving Applications to the Web](DEPLOY.md)
 
-#### - Deploying Your Docker Application
-#### - Setting Up Databases
-#### - Setting up Nameservers
-#### - SSL Certificates with Cloudflare
-#### - Nginx Configuration Files
-#### - DNS Settings
+[Deploying Your Docker Application](DEPLOY.md#deploying-your-web-application)\
+[Setting Up Databases](DEPLOY.md#setting-up-databases)\
+[Setting up Nameservers](DEPLOY.md#setting-up-nameservers)\
+[SSL Certificates with Cloudflare](DEPLOY.md#ssl-certificates-with-cloudflare)\
+[Nginx Configuration Files](DEPLOY.md#nginx-configuration-files)\
+[DNS Settings](DEPLOY.md#dns-settings)
 
-## Wordpress
+## [Wordpress](WORDPRESS.md)
 
-#### - Creating a new Wordpress Site
-#### - Importing a Wordpress Site
+[Creating a new Wordpress Site](WORDPRESS.md#creating-a-new-wordpress-site)\
+[Exporting a Wordpress Site](WORDPRESS.md#exporting-a-wordpress-site)\
+[Importing a Wordpress Site](WORDPRESS.md#importing-a-wordpress-site)\
+[Deploying to the Server](WORDPRESS.md#deploying-to-the-server)
 
 ## Postfix Mail Server
 
-#### - Adding a new domain / users
-#### - Adding mail relay for sub-domains
-#### - Gmail forwarding / alias
-#### - Migrating from Workspace / Gmail
-#### - Migrating to Workspace / Gmail
-#### - Workspace setup guides
+[Adding a new domain] / users
+[Adding mail relay for sub-domains]
+[Gmail forwarding / alias]
+[Migrating from Workspace / Gmail]
+[Migrating to Workspace / Gmail]
+[Workspace setup guides]
 
 ## Backups
 

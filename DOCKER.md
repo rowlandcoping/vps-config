@@ -88,7 +88,7 @@ Open a terminal inside a container (NB use the second option if bash isn't avail
     docker exex -it <container> /bin/sh
 ```
 
-### Container actions
+### Container Actions
 
  - Note that all docker commands below should be run from the folder containing the docker-compose.yml file.
  - The '-d' flag runs containers in the background - it's included because it means they run indefinitely which is what you want from a web service.  Note that omitting it means you see the logs streaming in the terminal, which can be useful for debugging.
@@ -113,7 +113,7 @@ re-build container, (updates to config or .env files if baked into image (bad pr
 ```bash
     docker-compose up --build -d
 ```
-force clean re-build (if major version changes, or there is a suspicion of corruption or an error in the image).  requires image prune afterwards (see next section):
+force clean re-build (if major version changes, or there is a suspicion of corruption or an error in the image).  Requires image prune afterwards (see next section):
 ```bash
     docker-compose build --no-cache && docker-compose up -d
 ```
