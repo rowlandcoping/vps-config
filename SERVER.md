@@ -158,6 +158,14 @@ Show file structure (directory):
 ```
 ls -la /<directory>
 ```
+Make a script executable:
+```
+chmod +x <filename>
+```
+Make all scripts in current folder executable:
+```
+chmod +x *.sh
+```
 
 ## Utility Commands
 ([back to top](#setting-up-the-server))

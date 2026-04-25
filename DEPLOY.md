@@ -129,9 +129,7 @@ This section assumes you already have the database you need to import in the cor
 ## Setting up Nameservers
 ([back to top](#deploying-applications-to-the-web))
 
-I envisage this being the main pain point with new clients (along with access to files for migration).  In a lot of cases people will have no idea what that means, who has access to their domain nameservers, who their domain servers are registered with, or anything else for that matter.
-
-For your own sites, of course, this is straightforward.
+In cases where you are deploying to a sub-domain, you can skip straight to the [Nginx Configuration Files](#nginx-configuration-files) section.
 
 1) Establish the registrar of the domain (3rd party site owners only where necessary.  Of course YOU know where they are)
     - Go to the [Whois Domain Lookup](https://www.whois.com/whois/) and enter the domain
@@ -204,7 +202,7 @@ NB: When any updates are made to the Nginx docker-compose.yml file (eg mounting 
 
 Once all these steps have been completed and the app is running, it's time to point requests to the server.
 
-- Log in to Cloudflare, select the domain, go to DNS/Records
+- Log in to Cloudflare, select the parent domain, go to DNS/Records
 - Add a new 'A' record with the following:
     ```
     Type: A
