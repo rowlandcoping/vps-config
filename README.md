@@ -28,14 +28,14 @@
 [Importing a Wordpress Site](WORDPRESS.md#importing-a-wordpress-site)\
 [Deploying to the Server](WORDPRESS.md#deploying-to-the-server)
 
-## Postfix Mail Server
-
-[Adding a new domain] / users
-[Adding mail relay for sub-domains]
-[Gmail forwarding / alias]
-[Migrating from Workspace / Gmail]
-[Migrating to Workspace / Gmail]
-[Workspace setup guides]
+## [Postfix Mail Server](MAIL.md)
+[Setting up the Mailserver](MAIL.md#)\
+[Adding a new domain](MAIL.md#)\
+[Adding mail relay for sub-domains](MAIL.md#)\
+[Gmail forwarding](MAIL.md#)\
+[Migrating from Gmail](MAIL.md#)\
+[Migrating to Workspace](MAIL.md#)\
+[Workspace setup guides](MAIL.md#)
 
 ## Backups
 
