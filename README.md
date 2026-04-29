@@ -29,6 +29,7 @@
 [Deploying to the Server](WORDPRESS.md#deploying-to-the-server)
 
 ## [Postfix Mail Server](MAIL.md)
+
 [Setting up the Mailserver](MAIL.md#)\
 [Adding a new domain](MAIL.md#)\
 [Adding mail relay for sub-domains](MAIL.md#)\
@@ -54,5 +55,11 @@
 
 #### - Application Removal Process
 #### - Mail Domain / Mailbox removal process
+
+## Appendix A
+
+## Appendix B
+
+## Appendix C (imapsync shit)
 
 ([back to top](#server-documentation---main-directory))

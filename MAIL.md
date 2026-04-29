@@ -1,18 +1,21 @@
 # Postfix Mail Server
+[Return to Main Directory](README.md)
 
 The Postfix mail server handles all mail relay on hosted sites; it also enables personal mailboxes and gmail forwarding.  It is also possible to migrate entire gmail or Workspace mailboxes to the mailserver.
 
 ## Contents
 
 [Setting up the Mailserver](#setting-up-the-mailserver)\
-[Adding a new domain](#)\
-[Adding mail relay for sub-domains](#)\
-[Gmail forwarding](#)\
+[Adding a new domain](#adding-a-new-domain)\
+[Adding a new mail user](#adding-a-new-mail-user)\
+[Adding mail relay for sub-domains](#adding-mail-relay-for-sub---domains)\
+[Gmail forwarding](#gmail-forwarding)\
 [Migrating from Gmail](#)\
 [Migrating to Workspace](#)\
 [Workspace setup guides](#)
 
 ## Setting up the Mailserver
+([back to top](#postfix-mail-server))
 
 This covers setting up the mailserver on a new VPS, ie disaster recovery or a dedicated server, using existing config files and file structures.
 
@@ -78,6 +81,15 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
     TTL: auto
     Priority: 10
     ```
+- Finally add an nginx .conf file to ensure traffic to the mail. sub-domain isn't resolved to deter attackers, using [this template](templates/mail.template.conf). This assumes there is an app at the main domain, if not simply choose a distinct name or settle for mail.conf:
+    ```
+    $WEBAPPS_ROOT/infrastructure/nginx/conf.d/mail_<mailserver-app-folder-name>.conf
+    ```
+- Test the settings then restart nginx from inside the container:
+    ```
+    docker exec <nginx_container_name> nginx -t
+    docker exec <nginx_container_name> nginx -s reload
+    ```
 
 ### Dovecot Setup
 
@@ -141,6 +153,107 @@ NB if a mailserver is being restored from backups then the certs should already 
     ```
     docker restart mail-postfix mail-dovecot
     ```
+
+## Adding a new domain
+([back to top](#postfix-mail-server))
+
+Adding a domain to the mailserver enables mailboxes to be added to the domain - it is also essential to enable mail handling within an app, such as password reset functionality. These are instructions for adding a pre-existing domain on the VPS to the mailserver.  In order to set up a brand new domain start [here](DEPLOY.md#setting-up-nameservers).
+
+- Navigate to the scripts folder on the server and run the add domain script
+    ```
+    cd $WEBAPPS_ROOT/scripts
+    ./postfix-add-domain.sh <domain>
+    ```
+- The script outputs the next steps in the console which makes it easy to follow, however keep the terminal open as you proceed to the following stages as it contains the DKIM key you require on Cloudflare. 
+- First up log in to postfixadmin and add the domain there (Domain List/New Domain)
+- [Log in](https://dash.cloudflare.com/login) to Cloudflare, then navigate to the domain and select DNS before adding the various DNS records.
+- Add DKIM key, pasting and formatting the DKIM key outputted by the add domain script (ensuring everything is fully enclosed by a single set of double quotes and removing any additional ones) as DKIM_key:
+    ```
+    Type: TXT
+    Name: default._domainkey
+    TTL: Auto
+    Content: <DKIM_key>
+- Add the SPF key, pasting the value outputted by the script as SPF_content (ensure it is enclosed by double quotes).  NB this value will include the ip of whatever server the script was run on:
+    ```
+    Type: TXT
+    Name: @
+    TTL: Auto
+    Content: <SPF_content>
+    ```
+- Add the DMARC record:
+    ```
+    Type: TXT
+    Name: _dmarc
+    TTL: Auto
+    Content: "Value: v=DMARC1; p=none"
+    ```
+- For anything other than the main mailserver domain (this is added at setup) you will also need to add an MX record.  Once again post in content the value outputted by the script as MX_server
+    ```
+    Type: MX
+    Name: @
+    Mail Server: <MX_server>
+    TTL: Auto
+    Priority: 10
+    ```
+- Whilst the mail will work at this point, in order to provide webmail access and enable users to change from the password they are initially given, we will need to provide Roundcube access.
+- Still in the Cloudflare DNS settings, add a new A record for the webmail sub-domain, which we will point at the Roundcube instance:
+    ```
+    Type: A
+    Name: webmail
+    IPv4 address: <Server IP>
+    Proxy status: Proxied
+    TTL: Auto
+    ```
+- Back on the server, add a new .conf file in the nginx/conf.d folder, based on [this template](templates/webmail.template.conf) (remove any comments after updating). It should be named the same as the main .conf file for the domain, with a mail_ prefix.  Note if this is for the main domain, simply add it to the existing .conf file beneath the current content.
+    ```
+    $WEBAPPS_ROOT/infrastructure/nginx/conf.d/mail_<conffile-name>.conf
+    ```
+- Test the settings then restart nginx from inside the container:
+    ```
+    docker exec <nginx_container_name> nginx -t
+    docker exec <nginx_container_name> nginx -s reload
+    ```
+
+## Adding a new mail user
+([back to top](#postfix-mail-server))
+
+- Ensure you have received the user's details - these include the mailbox they want at the domain, and a recovery e-mail where they can receive their password.
+- Generate a random password (leave the terminal output open - you will need this):
+    ```
+    gpg --gen-random --armor 1 24 | base64
+    ```
+- Log into postfixadmin and add the mail user - include whatever constraints are agreed with the client/user and use the password generated at the prior step (Domain List/Domain List/select domain/Add Mailbox)
+- Send the password and e-mail address to the user's recovery e-mail along with instructions of how to change it in Roundcube - use [this template]().
+
+## Adding mail relay for sub-domains
+([back to top](#postfix-mail-server))
+
+Sub-domains can be set up to use the parent domain as a relay.  This is essential for making things like password reset in Wordpress work.  Note that for Wordpress sites specifically the setup scripts already configure Wordpress to work with these settings.
+
+- For this to work at all the parent domain has to be set up on the mailserver - use [this guide](#adding-a-new-domain) first if that isn't the case.
+- [Log in](https://dash.cloudflare.com/login) to Cloudflare, then navigate to the domain and select DNS before adding a new SPF record fo the sub-domain:
+    ```
+    Type: TXT
+    Name: <sub-domain>
+    TTL: Auto
+    Content: "v=spf1 include:<domain> ~all"
+- In the postfix/config folder, add the sub-domain to the SIGNING TABLE (this points it at the DKIM key for the parent)
+    ```
+    $WEBAPPS_ROOT/shared-services/postfix/config/SigningTable
+    *@<sub-domain>.<domain> default._domainkey.<domain>
+    ```
+- Restart postfix for the changes to take effect:
+    ```
+    docker-compose down && docker-compose up -d
+    ```
+    
+## Gmail Forwarding
+([back to top](#postfix-mail-server))
+
+Note to tomorrow self - check how gmail forwarding affects an apps functionlity, eg password reset.  I feel like it shouldn't but you know.
+
+
+([back to top](#postfix-mail-server))
 
 
 

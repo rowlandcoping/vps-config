@@ -226,6 +226,8 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
     ```
 - In order to complete the deployment you can follow the steps from [Setting up Nameservers](DEPLOY.md#setting-up-nameservers) onwards in the [Serving Applications to the Web](DEPLOY.md) document, which are identical.
 
+([back to top](#wordpress))
+
 
 
 
