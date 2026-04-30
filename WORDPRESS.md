@@ -224,6 +224,22 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
     ```bash
     docker-compose up -d
     ```
+- Set up daily backups for the new database in crontab.  ensure that the numbers in xx (minutes, between 0 and 59) don't match any other backups for the hour. NB this assumes a clean install where backups have not previously been set:
+    ```
+    crontab -e
+    xx 3 * * * /opt/webapps/scripts/mysql-backup.sh <DB_NAME> >> /opt/webapps/logs/cron/db-backups.log 2>&1
+    ctrl-o
+    enter
+    ctrl-x
+    ```
+- Do the same for the Wordpress files NB this assumes a clean install where backups have not previously been set.
+    ```
+    crontab -e
+    xx 3 * * * /opt/webapps/scripts/backup-wordpress.sh <SITE_FOLDER>
+    ctrl-o
+    enter
+    ctrl-x
+    ```
 - In order to complete the deployment you can follow the steps from [Setting up Nameservers](DEPLOY.md#setting-up-nameservers) onwards in the [Serving Applications to the Web](DEPLOY.md) document, which are identical.
 
 ([back to top](#wordpress))

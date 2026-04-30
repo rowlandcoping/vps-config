@@ -8,7 +8,7 @@ The Postfix mail server handles all mail relay on hosted sites; it also enables 
 [Setting up the Mailserver](#setting-up-the-mailserver)\
 [Adding a new domain](#adding-a-new-domain)\
 [Adding a new mail user](#adding-a-new-mail-user)\
-[Adding mail relay for sub-domains](#adding-mail-relay-for-sub---domains)\
+[Adding mail relay for sub-domains](#adding-mail-relay-for-sub-domains)\
 [Gmail forwarding](#gmail-forwarding)\
 [Migrating from Gmail](#)\
 [Migrating to Workspace](#)\
@@ -21,11 +21,17 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
 
 ### Postfixadmin Setup
 
-- Copy the docker-compose.yml and config.local files from the postfixadmin backup either on the local VPS or the R2 backup (see [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) for more detail) to the following folder:
+
+- Navigate to the scripts folder:
     ```
-    $WEBAPPS_ROOT/shared-services/postfixadmin
+    cd $WEBAPPS_ROOT/scripts
     ```
-- In the same folder create a .env file with the following values, which will be picked up by the config.local.php file you just copied.  NB - this contains .env settings for the entire mail application, not just postfixadmin.  NNB the mailserver_domain controls all mail sent via the postfix server instance even if other domains on the same server use it.
+- If you are restoring an existing server please follow the [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) guide first. For a clean setup you want to use the templates backup folder when you run the restore script:
+    ```
+    ./restore-config postfixadmin
+    ./restore-config postfixadmin templates
+    ```    
+- If it is a clean install you need to create a .env file in the postfixadmin folder with the following values, which will be picked up by the config.local.php file.  NB - this contains .env settings for the entire mail application, not just postfixadmin.  NNB the mailserver_domain controls all mail sent via the postfix server instance even if other domains on the same server use it.
     ```
     MYSQL_HOST=shared-mysql
     MYSQL_DB=<mailserver_database_name>
@@ -38,13 +44,13 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
     ADMIN_EMAIL_FROM=<admin_email_address_from>
     POSTFIXADMIN_SETUP_PASSWORD=<postfix_setup_password>
     ```
-- Navigate to the scripts folder on the server and create the mailserver database using values from the .env file.
+- In the terminal (assuming you're still in scripts) create the mailserver database using values from the .env file.
     ```
-    cd $WEBAPPS_ROOT/scripts
     ./mysql-create.sh <mailserver_database_name> <mailserver_database_user> <mailserver_database_password>
     ```
-- Spin up the container from the postfixadmin server:
+- Spin up the container for the postfixadmin server:
     ```
+    cd $WEBAPPS_ROOT/shared-services/postfixadmin
     docker-compose up -d
     ```
 - Set up an endpoint by following the steps in the [Deployment Guide](DEPLOY.md) from [Nginx Configuration Files](DEPLOY.md#nginx-configuration-files) onwards.
@@ -53,21 +59,19 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
 
 ### Postfix Setup
 
-- Copy the config folder, dkim folder, docker-compose.yml file and Dockerfile from an existing backup (see [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) or use local/VPS backup) to the following folder:
+- Navigate to the scripts folder:
     ```
-    $WEBAPPS_ROOT/shared-services/postfix
+    cd $WEBAPPS_ROOT/scripts
     ```
-- Create .env file symlinked to the .env file in postfixadmin (enables use of variables in docker-compose):
+- If you are restoring an existing server please follow the [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) guide first. For a clean setup you want to use the templates backup folder when you run the restore script:
+    ```
+    ./restore-config postfix
+    ./restore-config postfix templates
+    ```  
+- Create a .env file symlinked to the .env file in postfixadmin (enables use of variables in docker-compose):
     ```
     ln -s $WEBAPPS_ROOT/shared-services/postfixadmin/.env $WEBAPPS_ROOT/shared-services/postfix/.env
     ```
-- For a fresh server, remove the contents of the KeyTable and SigningTable files in config:
-    ```
-    $WEBAPPS_ROOT/shared-services/postfix/config/KeyTable
-    $WEBAPPS_ROOT/shared-services/postfix/config/SigningTable
-    ```
-- For a fresh server, open TrustedHosts in config, and remove everything apart from 127.0.0.1 and localhost.
-- On a new server remove any files in the dkim folder.
 - Build the container - all the details required are included in the .env file we set up previously:
     ```
     docker-compose up -d
@@ -93,21 +97,26 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
 
 ### Dovecot Setup
 
-- Copy the config folder and docker-compose.yml file from an existing backup (see [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) or use local/VPS backup) to the following folder:
+- Navigate to the scripts folder:
     ```
-    $WEBAPPS_ROOT/shared-services/dovecot
+    cd $WEBAPPS_ROOT/scripts
     ```
-- Create .env file symlinked to the .env file in postfixadmin (enables use of variables in docker-compose):
+- If you are restoring an existing server please follow the [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) guide first. For a clean setup you want to use the templates backup folder when you run the restore script:
+    ```
+    ./restore-config dovecot
+    ./restore-config dovecot templates
+    ```
+- Create .env file symlinked to the .env file in postfixadmin (pulls in MAIL_HOST to docker-compose):
     ```
     ln -s $WEBAPPS_ROOT/shared-services/postfixadmin/.env $WEBAPPS_ROOT/shared-services/dovecot/.env
     ```
 - In config/dovecot.conf open the file and update the 'MySQL connection' section with the database credentials from the .env file:
     ```conf
     mysql shared-mysql {
-        host = MYSQL_HOST
-        user = MYSQL_USER
+        host = shared-mysql
+        user = mailuser
         password = MYSQL_PASSWORD
-        dbname = MYSQL_DB
+        dbname = mailserver
     }
     ```
 - Spin up the container.
@@ -117,9 +126,14 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
 
 ### Roundcube Setup
 
-- Copy the config folder and docker-compose.yml file from an existing backup (see [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) or use local/VPS backup) to the following folder:
+- Navigate to the scripts folder:
     ```
-    $WEBAPPS_ROOT/shared-services/roundcube
+    cd $WEBAPPS_ROOT/scripts
+    ```
+- If you are restoring an existing server please follow the [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) guide first. For a clean setup you want to use the templates backup folder when you run the restore script:
+    ```
+    ./restore-config roundcube
+    ./restore-config roundcube templates
     ```
 - Roundcube sets up its own database to store various things regarding the install, so create a .env in the directory and set up the following values (you only need to change the password/des key really, apart from in the unlikely case you are running multiple instances on the same server):
     ```
@@ -130,9 +144,8 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
     ROUNDCUBE_DES_KEY=<roundcube_des_key>
     ROUNDCUBE_HOSTNAME=mail-dovecot
     ```
-- Navigate to the scripts folder on the server and create the Roudcube database using values from the .env file.
+- Still in the scripts, create the Roudcube database using values from the .env file.
     ```
-    cd $WEBAPPS_ROOT/scripts
     ./mysql-create.sh roundcube roundcube_user <roundcube_password>
     ```
 - Roundcube will also have the ability to change password setup, which is essential for user onboarding.  This means that it needs access to the main mail database.  In config/password.inc.php, update the following line with the correct database url using values from the .env in postfixadmin:
@@ -142,6 +155,12 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
 - Spin up Roundcube - onboarded domains will now be able to access webmail once an endpoint has been created for them:
     ```
     docker-compose up -d
+    ```
+- Once the mailserver is all set up, if it's a clean install go into crontab and uncomment the lines to backup the mailserver folders and databases.
+    ```
+    10 3 * * * /opt/webapps/scripts/backup-mail.sh
+    5 3 * * * /opt/webapps/scripts/mysql-backup.sh mailserver >> /opt/webapps/logs/cron/db-backups.log 2>&1
+    5 3 * * * /opt/webapps/scripts/mysql-backup.sh roundcube >> /opt/webapps/logs/cron/db-backups.log 2>&1
     ```
 
 ### SSL certificatation
@@ -251,6 +270,8 @@ Sub-domains can be set up to use the parent domain as a relay.  This is essentia
 ([back to top](#postfix-mail-server))
 
 Note to tomorrow self - check how gmail forwarding affects an apps functionlity, eg password reset.  I feel like it shouldn't but you know.
+
+Another note to tomorrow self - when setting up forwarding check how Cloudflare settings interacts with exiting MX / SPF records.
 
 
 ([back to top](#postfix-mail-server))

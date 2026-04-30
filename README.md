@@ -5,7 +5,8 @@
 [Connecting to the Server](SERVER.md#connecting-to-the-server)\
 [Initial Setup](SERVER.md#initial-setup)\
 [Basic Server Commands](SERVER.md#basic-server-commands)\
-[Utility Commands](SERVER.md#utility-commands)
+[Utility Commands](SERVER.md#utility-commands)\
+[Git Commands](SERVER.md#git-commands)
 
 ## [Docker Applications](DOCKER.md)
 

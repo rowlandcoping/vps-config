@@ -8,6 +8,7 @@ The server uses Cloudflare as a proxy and nginx to serve the various containers.
 [Deploying the Web Application](#deploying-your-web-application)\
 [Setting Up Databases](#setting-up-databases)\
 [Setting Up Nameservers](#setting-up-nameservers)\
+[Setting Up Nginx](#set-up-nginx)
 [SSL Certificates with Cloudflare](#ssl-certificates-with-cloudflare)\
 [Nginx Configuration Files](#nginx-configuration-files)\
 [DNS Settings](#dns-settings)
@@ -100,6 +101,14 @@ Before importing data (if necessary) you will first need to create the database.
     ./postgres-create.sh <database_name> <database_user> <database_password>
     ./mongodb-create.sh <database_name> <database_user> <database_password>
     ```
+- Set up daily backups for the new database in crontab.  ensure that the number in xx (minutes, between 0 and 59) don't match any other backups for the hour.  NB this assumes a clean install where backups have not previously been set:
+    ```
+    crontab -e
+    xx 3 * * * /opt/webapps/scripts/<DB_TYPE>-backup.sh <DB_NAME> >> /opt/webapps/logs/cron/db-backups.log 2>&1
+    ctrl-o
+    enter
+    ctrl-x
+    ```
 
 ### Importing a Database
 
@@ -158,6 +167,26 @@ In cases where you are deploying to a sub-domain, you can skip straight to the [
 
 Once this stage has been completed it can take a while to propogate the DNS changes.  I recommend leaving it 15-30 minutes before checking Cloudflare.  The domain will change to a green tick in the 'Account Home' page once the changes have successfully propogated.
 
+## Set up Nginx
+
+If this is the first app to be deployed on the server, at this stage you need to ensure you have an nginx container running. If nginx is already set up, you can skip this step.
+
+- Navigate to the scripts folder:
+    ```
+    cd $WEBAPPS_ROOT/scripts
+    ```
+- If you are in the process of restoring an existing server setup, restore nginx files using the [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) guide.
+- For a clean setup, restore nginx from the templates folder - for an existing setup the latest restored backup will be selected automatically.  Select 'n' when asked if you want to restart nginx, since it isn't running yet:
+    ```
+    ./restore-nginx.sh (latest) 
+    ./restore-nginx.sh templates (clean)
+    ```
+- Navigate to the nginx folder to build and launch the container
+    ```
+    cd $WEBAPPS_ROOT/infrastructure/nginx
+    docker-compose up -d
+    ```
+
 ## SSL Certificates with Cloudflare
 ([back to top](#deploying-applications-to-the-web))
 
@@ -180,8 +209,7 @@ Once the nameservers are pointing at Cloudflare, you can set up SSL certificates
 ## Nginx Configuration Files
 ([back to top](#deploying-applications-to-the-web))
 
-- Navigate to the Nginx folder.
-- In the conf.d folder create a new .conf file.  You can call it what you like but it needs to be unique and clearly identifiable to the domain.  I recommend using the main part of the domain name (replacing hyphens with underscores), eg for 'example-site.com':
+- In the nginx/conf.d folder create a new .conf file.  You can call it what you like but it needs to be unique and clearly identifiable to the domain.  I recommend using the main part of the domain name (replacing hyphens with underscores), eg for 'example-site.com':
     ```
     <example_site>.conf
     ```

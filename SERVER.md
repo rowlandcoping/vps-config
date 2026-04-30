@@ -35,7 +35,7 @@ The idea of using Docker and Ubuntu in dev is that it's matched in production, s
 
 ### Directory structure
 
-The directory structure for the server is as follows - this should be matched in dev replacing opt with your Home folder (ie ~webapps)
+The directory structure for the server is as follows - this should be set up now and matched in dev replacing opt with your Home folder (ie ~webapps).  Create everything except the scripts folder, as that will be created using git clone later in this section.
 ```
 /opt
     /webapps
@@ -103,11 +103,30 @@ If it is a new server or a new server instance, life will be much better once th
     ```
 - Clone the scripts folder from the repository
     ```
-    git clone git@github.com:<username>/<repo-name>.git <folder-name>
+    git clone git@github.com:rowlandcoping/vps-scripts.git scripts
     ```
 - Make the scripts in the folder executable
     ```
+    cd $WEBAPPS_ROOT/scripts
     chmod +x *.sh
+    ```
+
+### Import Config Templates
+
+If it is a new server setup, rather than updating with R2 backups there is a repo with clean templates of everything ready to use as needed.
+
+- Create the backups/configs folder on the server:
+    ```
+    $WEBAPPS_ROOT/backups/configs
+    ```
+- Clone the files in the repository to the templates folder:
+    ```
+    git clone git@github.com:rowlandcoping/vps-templates.git templates
+    ```
+- the restore-configs script in scripts can now pull a clean config for anything (or everything) running on the server from this templates folder.  This is about all you need to get it all up and running.
+    ```
+    cd $WEBAPPS_ROOT/scripts
+    ./restore-config.sh <service> templates
     ```
 
 ## Basic Server Commands
@@ -231,7 +250,7 @@ Push changes to github:
 ```bash
 git push
 ```
-First push to github, setting the origin for subsequent pushes, or if you're pushing to a new branch.
+First push to github, setting the origin for subsequent pushes, or if you're pushing to a new branch.  NB best practice is now to set origin to main.  If you get an error using this, it may mean git init set the branch to something else - in git out of the box it's still set to master.  If running the following command you get an error, follow the step below this to change the branch and try again.
 ```bash
 git push -u origin <origin>
 ```
@@ -239,7 +258,7 @@ Changes default branch of current folder:
 ```
 git branch -m <current_name> <desired_name>
 ```
-Sets global origin default with git init
+Sets global origin default with git init - it's best to set this to main on any new machine (it's best practice and the git default is still master)
 ```
 git config --global init.defaultBranch <your_default>
 ```
