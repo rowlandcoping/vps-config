@@ -1,0 +1,27 @@
+##INSTRUCTIONS TO BE SENT TO USER RE: e-mail forwarding with gmail##
+
+Hi xxxx,
+
+Your new e-mail address, xxx@xxxx.xxx is now set up and ready to start sending e-mails.  In order to complete the process, you need to set up the e-mail alias on gmail - you can then choose to send e-mails via this new address.
+
+1) Log in to the gmail account for xxx@gmail.com (NB The gmail forwarding address/alias).
+2) Click settings (the cog icon) and then 'See all settings'.
+3) In 'Accounts and Import' go to the 'Send mail as' section and then click 'add another email address'.
+4) In the pop-up fill out the following and ensure the 'treat as alias' box is checked before clicking 'Next Step'.
+    Name: Name you want recipients to see
+    Email address:  xxx@xxxx.xxx
+5) Fill out the server info as follows:
+    SMTP Server: mail.<mailserver_domain>
+    Port: 587
+    Username: xxx@xxxx.xxx
+    Password: <mail_password>
+6) Ensure 'Secured connection using TLS' is selected then click 'Add Account'.
+
+To send mail from your new e-mail address you should notice that when you 'Compose' a new e-mail there is a drop down in the 'From' section where you should find your new e-mail alias.  Please note that for a brand new domain the first few outbound e-mails may find their way to a spam or promotions folder so make sure recipients are aware of this.  It may also be worth sending a few test e-mails to begin with to mitigate this 'new domain' effect.
+
+I hope found it straightforward to get everything up and running. Let me know if you have any problems at all setting this up and I'll be happy to help.
+
+kind regards,
+
+John Hall
+Gwetebion

@@ -32,7 +32,7 @@ If you have yet to set up git, do so following [these instructions](SERVER.md#cr
     ```bash
     git clone git@github.com:<username>/<repo-name>.git <folder-name>
     ```
-- Create .env file (using .env.example from the repo). Leave the database variables (if any) for the [next step](#create-your-database), but otherwise update everything else with production settings (see [Appendix A](APPENDIX-A.md) for individual app notes).  Keep in mind most apps have kept these changes minimal from dev settings which means copy and paste will be effective.  
+- Create .env file (using .env.example from the repo). Leave the database variables (if any) for the [next step](#create-your-database), but otherwise update everything else with production settings (see [Appendix A](APPENDIX-A.md) for individual app notes).  Keep in mind most apps have kept these changes minimal from dev settings.  
 - Start the container using the docker-compose command:
     ```bash
         docker-compose up --build -d
@@ -43,8 +43,6 @@ If you have yet to set up git, do so following [these instructions](SERVER.md#cr
     git pull
     ```
 - You will then need to update the container. See [Container Actions](DOCKER.md#container-actions) for the correct commands for each use case.
-
-NB at this stage the container for the app will be running, but it won't yet be connecting to anything and nothing will be connecting to it.
 
 ## Setting Up Databases
 ([back to top](#deploying-applications-to-the-web))
@@ -95,7 +93,7 @@ Before importing data (if necessary) you will first need to create the database.
     ```
     /opt/webapps/scripts
     ```
-- Run the appropriate script for the database you need for your app:
+- Run the appropriate script for the database you need for your app substituting hte values from the .env file:
     ```
     ./mysql-create.sh <database_name> <database_user> <database_password>
     ./postgres-create.sh <database_name> <database_user> <database_password>
@@ -119,7 +117,7 @@ This section assumes you already have the database you need to import in the cor
     /opt/webapps/backups/<database_type>/<site_name folder>/<database_name>_backup.sql
     ```
 - If importing an existing backup check that the file exists - otherwise you will need to create the folder first - the folder will have the same name as the database.  If you're not sure what that is, check the app's .env file.
-- Rename the file/folder you wish to import as detailed and copy it to the backup folder, over-writing existing backups where necessary. NB: if you are importing to a directory with existing backups, this latest backup is also contained in the backup file for that day's date so no data will be lost over-writing it:
+- Rename the file/folder you wish to import as detailed and copy it to the backup folder, over-writing existing backups where necessary. The filename must match the name of the database created in the [Create Your Database](#create-your-database) step:
     ```
     PSQL/MySQL: <database_name>_backup.sql
     MongoDB: <database_name>_backup
@@ -129,10 +127,6 @@ This section assumes you already have the database you need to import in the cor
     ./mysql-import.sh <database_name>
     ./postgres-import.sh <database_name>
     ./mongodb-import.sh <database_name>
-    ```
-- In emergencies you can also name the database anything you like as long as you specify it in the import script and place it in the correct backup folder - however using the documented naming convention means the site's backup folder remains clean and it also integrates nicely with existing workflows.
-    ```
-    ./mysql-import.sh <backup_filename>
     ```
 
 ## Setting up Nameservers

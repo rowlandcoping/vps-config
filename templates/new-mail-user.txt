@@ -1,0 +1,19 @@
+Dear xxx
+
+Welcome to your new e-mail account.  You can now log in to your webmail or Outlook with the following credentials:
+
+email: xxx@Xxx.com
+temporary password: xxxxxxxxx
+
+It is recommended you first log in to webmail in order to change your temporary password:
+
+1) Log into webmail here: webmail.<user_domain>
+2) Go to Settings/Password and follow the on-screen instructions.
+
+If you encounter any problems please let your web administrator know.  Note that repeated failed login attempts will lead to your account being locked.
+
+kind regards,
+
+webmaster
+Gwetebion
+
