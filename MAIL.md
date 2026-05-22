@@ -13,8 +13,7 @@ The Postfix mail server handles all mail relay on hosted sites; it also enables 
 [Disable email routing](#disable-email-routing)\
 [Migrating to Workspace](#migrating-to-workspace)\
 [Migrating from Gmail](#migrating-from-gmail)\
-
-[Workspace setup guides](#)
+[Workspace setup guides](#workspace-setup-guides)
 
 ## Setting up the Mailserver
 ([back to top](#postfix-mail-server))
@@ -160,9 +159,9 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
     ```
 - Once the mailserver is all set up, if it's a clean install go into crontab and uncomment the lines to backup the mailserver folders and databases.
     ```
-    10 3 * * * /opt/webapps/scripts/backup-mail.sh
-    5 3 * * * /opt/webapps/scripts/mysql-backup.sh mailserver >> /opt/webapps/logs/cron/db-backups.log 2>&1
-    5 3 * * * /opt/webapps/scripts/mysql-backup.sh roundcube >> /opt/webapps/logs/cron/db-backups.log 2>&1
+    10 3 * * * $WEBAPPS_ROOT/scripts/backup-mail.sh
+    5 3 * * * $WEBAPPS_ROOT/scripts/mysql-backup.sh mailserver >> $WEBAPPS_ROOT/logs/cron/db-backups.log 2>&1
+    5 3 * * * $WEBAPPS_ROOT/scripts/mysql-backup.sh roundcube >> $WEBAPPS_ROOT/logs/cron/db-backups.log 2>&1
     ```
 
 ### SSL certificatation
@@ -391,7 +390,7 @@ Please note these methods are neither tested nor fully documented here.  Given I
 
 This assumes imapsync is already set up on the server.  If not, go to [APPENDIX C](APPENDIXC.md) to get it up and running.
 
-- Ensure the domain is set up on the mailserver - first follow the steps in [Setting up the Domain](#setting-up-the-domain)
+- Ensure the domain is set up on the mailserver - first follow the steps in [Setting up the Domain](#setting-up-the-domain).  Make sure the DKIM key is noted, or failing that it can be found in the Postfix DKIM folder (the .txt file).
 - Set up Roundcube webmail for the domain using the [Setting up Roundcube](#setting-up-roundcube) guide.
 - For each user create a new password in the terminal and keep track of it.
     ```
@@ -400,14 +399,22 @@ This assumes imapsync is already set up on the server.  If not, go to [APPENDIX 
 - Log into postfixadmin and add the e-mail address of each user to be migrated, using the password generated above.
 - Go to the scripts folder
     ```
-    cd /opt/webapps/scripts
+    cd $WEBAPPS_ROOT/scripts
     ```
 - Run the migrate-gmail.sh script, using the e-mail address and password generated above. It will require a different terminal for each user.  Note that the OAuth link will be sent to the source e-mail address along with instructions for the user.  The OAuth app is currently in test mode, which also means these mails will land in spam and be flagged as malicious - this needs to be made clear to recipients.
     ```
     ./migrate-gmail.sh --source=<original_email> --dest=<new_email> --pass=<new_password>
     ```
 - Once all users have completed migration, either contact users directly or have their administrator contact them with the webmail url, letting them know their old account will no longer send or recieve mail.
-- Once these e-mails have been sent, change the DNS records to point at the postfix server; following the [Setting up the DNS Records](#setting-up-the-dns-records) guide, being sure to replace any existing records. It needs to be clear to the client the workspace accounts will no longer receive mail, but they can still forward any remaining important mail to themselves using them.
+- Once these e-mails have been sent, change the DNS records to point at the postfix server following the [Setting up the DNS Records](#setting-up-the-dns-records) guide, being sure to replace any existing records. It needs to be clear to the client the workspace accounts will no longer receive mail, but they can still forward any remaining important mail to themselves using them.
+
+## Workspace Setup Guides
+([back to top](#postfix-mail-server))
+
+Claude.ai produced these documents for clients outlining the process for setting up workspace.  It is anticipated it will be a nice thing to include on the corporate website - click to download the files:
+
+[Client Guide](google_workspace_client_guide.docx)\
+[Operations Checklist](google_workspace_ops_checklist.docx)
 
 ([back to top](#postfix-mail-server))
 

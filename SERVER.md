@@ -128,6 +128,23 @@ If it is a new server setup, rather than updating with R2 backups there is a rep
     cd $WEBAPPS_ROOT/scripts
     ./restore-config.sh <service> templates
     ```
+### Set up Crontab
+
+Crontab runs scheduled jobs, which on this server consists of backing up files, renewing SSL certs with Certbot and updating Cloudflare IPs.  The crontab template already contains basic backups for scripts and configs, as well as other cron tasks which can be uncommented as services are brought online.
+
+- Navigate to the scripts folder:
+    ```
+    cd $WEBAPPS_ROOT/scripts
+    ```
+- Run restore-config.sh script to restore the crontab template from the templates folder:
+    ```
+    ./restore-config.sh crontab templates
+    ```
+- Open the crontab, then at the top line add the filepath for WEBAPPS_ROOT on the VPS server.  This is essential to ensure backups are picked up from the right location. Note this will be different locally (if using crontab)
+    ```
+    crontab -e
+    WEBAPPS_ROOT=/opt/webapps
+    ```
 
 ## Basic Server Commands
 ([back to top](#setting-up-the-server))

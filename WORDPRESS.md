@@ -227,7 +227,7 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
 - Set up daily backups for the new database in crontab.  ensure that the numbers in xx (minutes, between 0 and 59) don't match any other backups for the hour. NB this assumes a clean install where backups have not previously been set:
     ```
     crontab -e
-    xx 3 * * * /opt/webapps/scripts/mysql-backup.sh <DB_NAME> >> /opt/webapps/logs/cron/db-backups.log 2>&1
+    xx 3 * * * $WEBAPPS_ROOT/scripts/mysql-backup.sh <DB_NAME> >> $WEBAPPS_ROOT/logs/cron/db-backups.log 2>&1
     ctrl-o
     enter
     ctrl-x
@@ -235,7 +235,7 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
 - Do the same for the Wordpress files NB this assumes a clean install where backups have not previously been set.
     ```
     crontab -e
-    xx 3 * * * /opt/webapps/scripts/backup-wordpress.sh <SITE_FOLDER>
+    xx 3 * * * $WEBAPPS_ROOT/scripts/backup-wordpress.sh <SITE_FOLDER>
     ctrl-o
     enter
     ctrl-x

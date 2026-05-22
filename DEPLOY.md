@@ -93,16 +93,16 @@ Before importing data (if necessary) you will first need to create the database.
     ```
     /opt/webapps/scripts
     ```
-- Run the appropriate script for the database you need for your app substituting hte values from the .env file:
+- Run the appropriate script for the database you need for your app substituting the values from the .env file:
     ```
     ./mysql-create.sh <database_name> <database_user> <database_password>
     ./postgres-create.sh <database_name> <database_user> <database_password>
     ./mongodb-create.sh <database_name> <database_user> <database_password>
     ```
-- Set up daily backups for the new database in crontab.  ensure that the number in xx (minutes, between 0 and 59) don't match any other backups for the hour.  NB this assumes a clean install where backups have not previously been set:
+- Add the database to crontab, ensuring that the number in xx (minutes, between 0 and 59) don't match any other backups for the hour.  NB this assumes a clean install where backups have not previously been set:
     ```
     crontab -e
-    xx 3 * * * /opt/webapps/scripts/<DB_TYPE>-backup.sh <DB_NAME> >> /opt/webapps/logs/cron/db-backups.log 2>&1
+    xx 3 * * * $WEBAPPS_ROOT/scripts/<DB_TYPE>-backup.sh <DB_NAME> >> $WEBAPPS_ROOT/logs/cron/db-backups.log 2>&1
     ctrl-o
     enter
     ctrl-x

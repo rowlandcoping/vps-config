@@ -31,20 +31,22 @@
 
 ## [Postfix Mail Server](MAIL.md)
 
-[Setting up the Mailserver](MAIL.md#)\
-[Adding a new domain](MAIL.md#)\
-[Adding mail relay for sub-domains](MAIL.md#)\
-[Gmail forwarding](MAIL.md#)\
-[Migrating from Gmail](MAIL.md#)\
-[Migrating to Workspace](MAIL.md#)\
-[Workspace setup guides](MAIL.md#)
+[Setting up the Mailserver](MAIL.md#setting-up-the-mailserver)\
+[Adding a new domain](MAIL.md#adding-a-new-domain)\
+[Adding a new mail user](MAIL.md#adding-a-new-mail-user)\
+[Adding mail relay for sub-domains](MAIL.md#adding-mail-relay-for-sub-domains)\
+[Gmail forwarding](MAIL.md#gmail-forwarding)\
+[Disable email routing](MAIL.md#disable-email-routing)\
+[Migrating to Workspace](MAIL.md#migrating-to-workspace)\
+[Migrating from Gmail](MAIL.md#migrating-from-gmail)\
+[Workspace setup guides](MAIL.md#workspace-setup-guides)
 
-## Backups
+## [Backups](BACKUPS.md)
 
-#### - Using Crontab
-#### - Restoring from local backups
-#### - R2 Backup Process
-#### - R2 Backup Restoration
+[Using Crontab](BACKUPS.md#)\
+[R2 Backup Process](BACKUPS.md#)\
+[R2 Backup Restoration](BACKUPS.md#)\
+[Restoring from local backups](BACKUPS.md#)
 
 ## Other Applications
 
