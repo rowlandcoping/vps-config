@@ -397,6 +397,7 @@ This assumes imapsync is already set up on the server.  If not, go to [APPENDIX 
     gpg --gen-random --armor 1 24 | base64
     ```
 - Log into postfixadmin and add the e-mail address of each user to be migrated, using the password generated above.
+- In the .env in the imapsync folder, ensure the values in the .env file are filled out correctly for the domain you are migrating.  Note the default template is migration_email.html, but if a custom one needs adding ensure it is in the templates folder and then add it here.
 - Go to the scripts folder
     ```
     cd $WEBAPPS_ROOT/scripts

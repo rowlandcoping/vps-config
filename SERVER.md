@@ -113,7 +113,7 @@ If it is a new server or a new server instance, life will be much better once th
 
 ### Import Config Templates
 
-If it is a new server setup, rather than updating with R2 backups there is a repo with clean templates of everything ready to use as needed.
+If it is a new server setup, there is a repo with clean templates of everything ready to use as needed.
 
 - Create the backups/configs folder on the server:
     ```
@@ -123,7 +123,7 @@ If it is a new server setup, rather than updating with R2 backups there is a rep
     ```
     git clone git@github.com:rowlandcoping/vps-templates.git templates
     ```
-- the restore-configs script in scripts can now pull a clean config for anything (or everything) running on the server from this templates folder.  This is about all you need to get it all up and running.
+- the restore scripts can now pull a clean config for anything running on the server from this templates folder.  This is about all you need to get it all up and running, eg:
     ```
     cd $WEBAPPS_ROOT/scripts
     ./restore-config.sh <service> templates

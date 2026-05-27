@@ -169,10 +169,13 @@ If this is the first app to be deployed on the server, at this stage you need to
     ```
     cd $WEBAPPS_ROOT/scripts
     ```
-- If you are in the process of restoring an existing server setup, restore nginx files using the [R2 Backup restoration](BACKUPS.md#r2-backup-restoration) guide.
-- For a clean setup, restore nginx from the templates folder - for an existing setup the latest restored backup will be selected automatically.  Select 'n' when asked if you want to restart nginx, since it isn't running yet:
+- If you are in the process of restoring an existing server setup and you haven't done so already, first restore nginx files from the R2 cloud backup using the R2 restore script:
     ```
-    ./restore-nginx.sh (latest) 
+    r2-restore.sh nginx
+    ```
+- For a clean setup, restore nginx from the templates folder - for a previous setup the latest restored backup will be selected automatically.  Select 'n' when asked if you want to restart nginx, since it isn't running yet:
+    ```
+    ./restore-nginx.sh (latest)
     ./restore-nginx.sh templates (clean)
     ```
 - Navigate to the nginx folder to build and launch the container

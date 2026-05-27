@@ -74,7 +74,7 @@ All files on the server should really be backed up in the cloud.  For now the se
 - Go back to Overview and at the bottom of the page below 'Account Details' you should see 'API Tokens'.  Click the button on the right that says 'Manage'.
 - Click 'Create Account API token', then select 'Object Read & Write'.  
 - Where it asks you to 'Specify buckets' check the 'Apply to specific buckets only' radial and select the bucket you just created.
-- Click 'Create Accout API Token' and then either keep the next window open or make a note of the Access Key ID and Secret Access Key.  You will need these details to configure rclone.
+- Click 'Create Accout API Token' and then either keep the next window open or make a note of the Access Key ID and Secret Access Key - please note this is the only chance you will have to view the Secret Access Key.  You will need all of these details to configure rclone.
 
 ### Setup rclone
 
@@ -95,7 +95,7 @@ All files on the server should really be backed up in the cloud.  For now the se
     rclone ls r2:<bucket_name>
     ```
 - The test should return empty and without any errors.
-- Update crontab and uncomment the line running the r2 backup script.  Be sure to amend the line with the name of the bucket you just created.
+- Update crontab and uncomment the line running the r2 backup script.
     ```
     crontab -e
     0 4 * * *  $WEBAPPS_ROOT/scripts/r2-backup.sh
@@ -115,7 +115,7 @@ The R2 restore script can be used to restore any or all files to backup folders 
     ```
     cd $WEBAPPS_ROOT/scripts
     ```
-- Run the r2 backup script, which takes the following parameters:
+- Run the r2 restore script, which takes the following parameters:
     ```
     r2-restore.sh <service> <folder> <user>
     ```
@@ -183,9 +183,9 @@ You can use the wordpress restore script for this.  Please note you will need to
     ```
     ./mysql-create.sh <database_name> <username> <password>
     ```
-- Import the database from backup, using values from the .env file.  Note if importing the site files from a specific date the database should use the backup from the same date.
-    ```./mysql-import.sh <database_name>```: Uses latest backup, ie ```<database_name>_backup.sql```
-    ```./mysql-import.sh <database_name> <database_name>_backup_yyyymmdd```: Uses backup from the specified date in the filename.
+- Import the database from backup, using values from the .env file.  Note if importing the site files from a specific date the database should use the backup from the same date:\
+    ```./mysql-import.sh <database_name>```: Uses latest backup, ie ```<database_name>_backup.sql```\
+    ```./mysql-import.sh <database_name> <database_name>_backup_yyyymmdd```: Uses backup from the specified date in the filename.\
     ```./mysql-import.sh <database_name> <external_import>.sql```: Uses specific imported file.
 
 ([back to top](#backups))
