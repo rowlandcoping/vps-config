@@ -43,16 +43,16 @@
 
 ## [Backups](BACKUPS.md)
 
-[Using Crontab](BACKUPS.md#)\
-[R2 Backup Process](BACKUPS.md#)\
-[R2 Backup Restoration](BACKUPS.md#)\
-[Restoring from local backups](BACKUPS.md#)
+[Using Crontab](BACKUPS.md#using-crontab)\
+[R2 Backup Setup](BACKUPS.md#r2-backup-setup)\
+[R2 Backup Restoration](BACKUPS.md#r2-backup-restoration)\
+[Restoring from local backups](BACKUPS.md#restoring-from-local-backups)
 
 ## Other Applications
 
-#### - Let's Encrypt
-#### - Fail2Ban
-#### - LogRotate
+[Let's Encrypt](OTHER.md#lets-encrypt)\
+[Fail2Ban](OTHER.md#fail2ban)\
+[LogRotate](OTHER.md#logrotate)
 
 ## Removing Applications / Domains
 

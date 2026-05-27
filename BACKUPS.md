@@ -95,22 +95,98 @@ All files on the server should really be backed up in the cloud.  For now the se
     rclone ls r2:<bucket_name>
     ```
 - The test should return empty and without any errors.
-- Finally, update crontab and uncomment the line running the r2 backup script.  Be sure to amend the line with the name of the bucket you just created.
+- Update crontab and uncomment the line running the r2 backup script.  Be sure to amend the line with the name of the bucket you just created.
     ```
     crontab -e
-    0 4 * * *  $WEBAPPS_ROOT/scripts/r2-backup.sh <bucket_name>
+    0 4 * * *  $WEBAPPS_ROOT/scripts/r2-backup.sh
     ```
-
+- In the .env file in the scripts folder, set the bucket name variable to the name of the bucket for the server (this will also be used by the restore script):
+    ```
+    R2_BACKUP_BUCKET="<bucket_name>"
+    ```
 ## R2 Backup Restoration
 ([back to top](#backups))
 
+The R2 restore script can be used to restore any or all files to backup folders on the server.  The restore script will restore the files to the 'latest' backup folder or one with today's date, depending on the syntax of that backup.  In the case of databases it will restore to ```<database_name>_backup```.  This provides the data in a format that will work with the restore scripts on the server to get the services back up and running. 
 
+### Running the restore script
 
+- First navigate to the scripts folder:
+    ```
+    cd $WEBAPPS_ROOT/scripts
+    ```
+- Run the r2 backup script, which takes the following parameters:
+    ```
+    r2-restore.sh <service> <folder> <user>
+    ```
 
+### Notes on the script
+
+- ```r2-restore.sh```: restores everything
+- ```r2-restore.sh <service>```: restores a specific service or config.   This can be mail, wordpress (all sites), the entire configs folder, etc.  It can also be used to specify services within the config folder, eg postfix.
+- ```r2-restore.sh <service> <folder>```: If a service has sub-folders - eg a specific wordpress site or database, or a mail domain with mail, or a particular database in the mysql folder then you can specify it here.
+- ```r2-restore.sh <service> <folder> <user>```: for mail only, you can select a specific mail user (ie their e-mail address prefix) to restore their mailbox.
 
 ## Restoring from Local Backups
 ([back to top](#backups))
 
+Once data has been restored from R2 (or even if you have the local backups already and want to restore the backup for a specific service) you can run local backup scripts to restore the backups to the live applications or services.
+
+Ensure you are in the scripts folder to begin restoring backups:
+    ```
+    cd $WEBAPPS_ROOT/scripts
+    ```
+
+### Restoring Configs
+
+The restore-config.sh script restores anything in the configs folder apart from nginx - these include postfix, dovecot, postfixadmin, roundcube, imapsync, fail2ban, letsencrypt and crontab:
+
+- ```./restore-config.sh all```: restores everything from the most recent date
+- ```./restore-config.sh all yyyymmdd```: restores everything from a specific date
+- ```./restore-config.sh all templates```: clean install of all services from templates folder (if on the server).
+
+- ```./restore-config.sh <service>```: restores a specific service
+- ```./restore-config.sh <service> yyyymmdd```: restores a particular service from a specific date
+- ```./restore-config.sh <service> templates```: clean install of a service from the templates folder
+
+### Restoring Nginx
+
+Nginx has its own restore script:
+
+- ```./restore-nginx.sh```: restores settings from the most recent date
+- ```./restore-nginx.sh yyyymmdd```: restores settings from a specific date
+- ```./restore-nginx.sh templates```: clean install of nginx from templates folder (if on the server).
+
+### Restoring Mail
+
+You can either restore mailboxes for all mail domains, a particular domain, or a specific user.
+
+- ```./restore-mail.sh```: restores all mailboxes from latest backup.
+- ```./restore-mail.sh -d yyyymmdd```: restores all mailboxes from a specific date.
+- ```./restore-mail.sh -D <domain_name>```: restores entire domain from latest backup.
+- ```./restore-mail.sh -d yyyymmdd -D <domain_name>```: restores entire domain from a specific date.
+- ```./restore-mail.sh -u <user_email_address>```: restores mailbox for a specific user.
+- ```./restore-mail.sh -d yyyymmdd -u <user_email_address>```: restores mailbox for user from a specific date.
+
+### Restoring a Wordpress site
+
+You can use the wordpress restore script for this.  Please note you will need to restore the related database seperately.
+
+#### Restoring site files
+
+- ```./restore-wordpress.sh <site_folder>```: Restore a wordpress site files from latest
+- ```./restore-wordpress.sh <site_folder> yyyymmdd```: Restore a wordpress site files from a specific date
+
+#### Restoring the database
+
+- Create the databse, using values from the .env file in the site folder:
+    ```
+    ./mysql-create.sh <database_name> <username> <password>
+    ```
+- Import the database from backup, using values from the .env file.  Note if importing the site files from a specific date the database should use the backup from the same date.
+    ```./mysql-import.sh <database_name>```: Uses latest backup, ie ```<database_name>_backup.sql```
+    ```./mysql-import.sh <database_name> <database_name>_backup_yyyymmdd```: Uses backup from the specified date in the filename.
+    ```./mysql-import.sh <database_name> <external_import>.sql```: Uses specific imported file.
 
 ([back to top](#backups))
 
