@@ -20,6 +20,7 @@ Wordpress sites generally have minimal changes between dev and production so it 
     $WEBAPPS_ROOT/apps/<site_name>
     ```
 - Create the .env file in the site directory (see the [.env template](templates/.env.example.wordpress) for wordpress) and then populate it.  See [Utility Commands](SERVER.md#utility-commands) for the command to create a secure password.  Note the database name and user should be unique to other databases in mysql so it's recommended to base them on the site name.  To find the WP_DB_PREFIX in an imported site search wp-config for '$table_prefix' and paste in the result.  For newly created sites this value is always 'wp_'.
+NB both database and user names cannot contain hyphens, SQL does not like this.
     ```
     WP_DB_NAME=<site_name>
     WP_DB_USER=<database_name>_user
@@ -28,7 +29,7 @@ Wordpress sites generally have minimal changes between dev and production so it 
     WP_DB_PREFIX=<table_prefix>
     WP_PORT=<next_available_port>
     ```
-- Create the docker-compose.yml file in the folder using [this template](templates/docker-compose-template-wp-dev.yml).  Please note this is the dev template which exposes the port designated above.
+- Create the docker-compose.yml file in the folder using [this template](templates/docker-compose_template_wp_dev.yml).  Please note this is the dev template which exposes the port designated above.
 
 ### Create the Database
 
@@ -131,14 +132,14 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
     ```bash
     $WEBAPPS_ROOT/apps/<site_folder>/wordpress
     ```
-- Create a folder for the site in backups and save the .sql file there.  The path and naming convention is outlined below, where the site_folder is the folder created in the first step and the database_name matches that in the .env file.
+- Create a folder for the site in backups and save the .sql file there.  The path and naming convention is outlined below, where the database_name matches that in the .env file.
     ```bash
-    $WEBAPPS_ROOT/backups/mysql/<site_folder>/<database_name>_backup.sql
+    $WEBAPPS_ROOT/backups/mysql/<database_name>/<database_name>_backup.sql
     ```
 - Navigate to the scripts folder and run the database import script. NB if using the naming convention above that file will automatically be imported, otherwise specify the name of the backup file.
     ```bash
     cd $WEBAPPS_ROOT/scripts
-    ./mysql-import <database_name>
+    ./mysql-import.sh <database_name>
     ```
 - Run the update script to update permissions, enable password reset functionality and set the existing wp-config file to run with Docker and the .env settings created earlier.
     ```bash
@@ -156,7 +157,7 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
     ```bash
     $WEBAPPS_ROOT/apps/<site_folder>/wordpress/.htaccess
     ```
-- Start the container then test to ensure it's working on the designated port.  Note that all wp-admin logins will remain unchanged.
+- Navigate back to the site folder, start the container then test to ensure it's working on the designated port.  Note that all wp-admin logins will remain unchanged.
     ```bash
     docker compose up -d
     ```

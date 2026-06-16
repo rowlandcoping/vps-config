@@ -119,25 +119,28 @@ Fail2Ban monitors multiple failed attempts to login and blocks IPs if they make 
 
 The following are commands you can use to check the status of the various fail2ban jails set up by default on the server.
 
-```fail2ban-client status sshd```: Monitors failed SSH login attempts
-```fail2ban-client status dovecot```: Monitors failed dovecot login attempts (IMAP, user password attempts)
-```fail2ban-client status postfix```: Monitors failed postfix login attempts (SMTP, spam relay attempts)
-```fail2ban-client status nginx-botsearch```: Monitors bots searching for vulnerabilities (suspicious paths, http 404s on known bad paths)
-```fail2ban-client status nginx-http-auth```: Monitors failed wordpress login attempts.
+- ```fail2ban-client status sshd```: Monitors failed SSH login attempts.
+- ```fail2ban-client status dovecot```: Monitors failed dovecot login attempts (IMAP, user password attempts).
+- ```fail2ban-client status postfix```: Monitors failed postfix login attempts (SMTP, spam relay attempts).
+- ```fail2ban-client status nginx-botsearch```: Monitors bots searching for vulnerabilities (suspicious paths, http 404s on known bad paths).
+- ```fail2ban-client status nginx-http-auth```: Monitors failed wordpress login attempts.
 
 #### Fail2Ban Settings Guide
 
 The jail.local file contains the main settings for fail2ban, here is what they do:
-    - ```ignore ip = 127.0.0.1/8 ::1 <ip_address_1> <ip_address_2>```: Add ips to be whitelisted here.
-    - ```bantime = <number>h```: time for initial ban to last where x is numerical.
-    - ```bantime.increment = <boolean>```: If true bans repeat offenders for increasing amounts of time.
-    - ```bantime.multiplier = <initial> <then> ...```: Set the steps for each incremental ban, in hours.
-    - ```bantime.maxtime = <number>d```: Sets the maximum bantime, in days.
-    - ```findtime = 300``: Window for failed attempts before a ban, in seconds.
-    - ```maxretry = 5```: Number of attempts allowed witin the window before a ban.
-    - ```banaction =nftables-multiport```: In this case specifies to use nftables to enforce the ban (via Ubuntu firewall).
+
+- ```ignore ip = 127.0.0.1/8 ::1 <ip_address_1> <ip_address_2>```: Add ips to be whitelisted here.
+- ```bantime = <number>h```: time for initial ban to last where x is numerical.
+- ```bantime.increment = <boolean>```: If true bans repeat offenders for increasing amounts of time.
+- ```bantime.multiplier = <initial> <then> ...```: Set the steps for each incremental ban, in hours.\
+- ```bantime.maxtime = <number>d```: Sets the maximum bantime, in days.
+- ```findtime = 300``: Window for failed attempts before a ban, in seconds.
+- ```maxretry = 5```: Number of attempts allowed witin the window before a ban.
+- ```banaction =nftables-multiport```: In this case specifies to use nftables to enforce the ban (via Ubuntu firewall).
 
 ## Logrotate
+
+([back to top](#other-applications))
 
 Logrotate is used to avoid logs getting out of hand, which is particularly likely with things like Nginx access logs.  It should run by default on any Ubuntu server - this setup is designed to be easy to manage by setting logs in the same folder.  The normal setup is to delete nginx logs after 14 days, and everythign else every 30 days.
 

@@ -70,6 +70,8 @@ In order to serve database-based applications (including Wordpress) the first st
 
 Before importing data (if necessary) you will first need to create the database. The .env file for your application should first contain all of the data the Bash scripts on the server need to do this, because this is also the data it will use to connect to the container.
 
+Not that all usernames and database names cannot contain hyphens - this will not be parsed by SQL so use the syntax indicated here.
+
 - It is best practice to create a new password for a database user in the terminal (seperate to the one used in dev):
     ```
     gpg --gen-random --armor 1 24 | base64

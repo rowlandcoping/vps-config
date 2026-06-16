@@ -1,6 +1,7 @@
 services:
   wordpress:
-    image: wordpress:latest
+    ####FOR UP-TO-DATE SITES PICK LATEST, FOR LEGACY UNCOMMENT 7.4 AND REMOVE LATEST####
+    image: wordpress:latest #wordpress:php7.4-apache
     ####ENTER CONTANER NAME USING SYNTAX BELOW####
     container_name: <site_name>-wp
     ports:
