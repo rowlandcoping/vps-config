@@ -72,7 +72,7 @@ The certificates need to be mounted in the config files for the apps they relate
     ```
 - Restart the apps to pick up the new certificates - navigate to each app container in turn and then:
     ```
-    docker-compose down && docker-compose up -d
+    docker compose down && docker compose up -d
     ```
 
 #### Container Autorenewal

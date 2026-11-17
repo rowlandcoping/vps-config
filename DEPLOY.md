@@ -35,7 +35,7 @@ If you have yet to set up git, do so following [these instructions](SERVER.md#cr
 - Create .env file (using .env.example from the repo). Leave the database variables (if any) for the [next step](#create-your-database), but otherwise update everything else with production settings (see [Appendix A](APPENDIX-A.md) for individual app notes).  Keep in mind most apps have kept these changes minimal from dev settings.  
 - Start the container using the docker-compose command:
     ```bash
-        docker-compose up --build -d
+        docker compose up --build -d
     ```
 - For future deployments simply pull changes from github whilst in the application folder:
     ```bash
@@ -63,7 +63,7 @@ In order to serve database-based applications (including Wordpress) the first st
     ```
 - To start a database container navigate to the correct folder, ensure the appropriate docker-compose.yml is present and run:
     ```
-    docker-compose up -d
+    docker compose up -d
     ```
 
 ### Create Your Database
@@ -183,7 +183,7 @@ If this is the first app to be deployed on the server, at this stage you need to
 - Navigate to the nginx folder to build and launch the container
     ```
     cd $WEBAPPS_ROOT/infrastructure/nginx
-    docker-compose up -d
+    docker compose up -d
     ```
 
 ## SSL Certificates with Cloudflare

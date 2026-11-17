@@ -52,7 +52,7 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
 - Spin up the container for the postfixadmin server:
     ```
     cd $WEBAPPS_ROOT/shared-services/postfixadmin
-    docker-compose up -d
+    docker compose up -d
     ```
 - Set up an endpoint by following the steps in the [Deployment Guide](DEPLOY.md) from [Nginx Configuration Files](DEPLOY.md#nginx-configuration-files) onwards.
 - Once you can access the endpoint, go to <postfixadminurl>/setup.php> and enter the POSTFIXADMIN_SETUP_PASSWORD to set up a superuser.
@@ -75,7 +75,7 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
     ```
 - Build the container - all the details required are included in the .env file we set up previously:
     ```
-    docker-compose up -d
+    docker compose up -d
     ```
 - [Log in](https://dash.cloudflare.com/login) to Cloudflare, then navigate to the parent domain for the mail server and select DNS.
 - Add an MX record for the host, pointing to the mail server. 
@@ -122,7 +122,7 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
     ```
 - Spin up the container.
     ```
-    docker-compose up -d
+    docker compose up -d
     ```
 
 ### Roundcube Setup
@@ -155,7 +155,7 @@ This covers setting up the mailserver on a new VPS, ie disaster recovery or a de
     ```
 - Spin up Roundcube - onboarded domains will now be able to access webmail once an endpoint has been created for them:
     ```
-    docker-compose up -d
+    docker compose up -d
     ```
 - Once the mailserver is all set up, if it's a clean install go into crontab and uncomment the lines to backup the mailserver folders and databases.
     ```
@@ -271,7 +271,7 @@ Sub-domains can be set up to use the parent domain as a relay.  This is essentia
     ```
 - Restart postfix for the changes to take effect:
     ```
-    docker-compose down && docker-compose up -d
+    docker compose down && docker compose up -d
     ```
     
 ## Gmail Forwarding

@@ -14,19 +14,109 @@ The VPS is run on an Ubuntu service without any kind of graphical UI.  Most inte
 ## Connecting to the Server
 ([back to top](#setting-up-the-server))
 
+### Direct Connection
+
 You can connect direct to the server from the command line in a Linux or Windows terminal.  In Ubuntu distros:
 
 ```
 ssh root@<server_ip>
 ```
+
+Once connected you will be prompted for the password which should have been provided by your VPS host.
+
+The first thing to do is change this password to something secure.  First generate a password:
+
+```
+gpg --gen-random --armor 1 24 | base64
+```
+
+Now change the password (be sure to store this somewhere safe like a secure password manager), entering the new password when prompted:
+
+```
+passswd
+```
+
+### Connecting via VS Code
+
 You can also connect using VS Code.  Once you are connected you can use it in exactly the same way as you do on your local machine.
 
-1) Install 'Remote-SSH extension in VS Code.
+1) Install 'Remote-SSH' extension in VS Code.
 2) Click "Connect to Host".
 3) Add: root@<server_ip>
-4) Enter the password your VPS provider gave you.
+4) Enter the password provided by your VPS host.
 
-For better security / convenience it's worth taking the time to set up key-based authentication.  Which I have not done yet.  Watch this space.
+You can then create a new password in the terminal in exactly the same way.
+
+### SSH Key Authentication
+
+For better security / convenience it's worth taking the time to set up key-based authentication.
+
+On your local Linux machine, check that the default key location is available. If this returns id_ed25519 or id_rsa then it probably contains another key.  Check this whenever creating a new key to avoid over-writing anything!:
+
+```
+ls ~/.ssh
+```
+
+If it doesn't you can run this line then press enter to select the default file location - the key label is just to identify the key later and on the server so it should be identifiable.
+
+Default:
+```
+ssh-keygen -t ed25519 -C "<key-label>"
+```
+If default is taken define the filename:
+```
+ssh-keygen -t ed25519 -C "<key-label>" -f ~/.ssh/id_ed25519_<key-label>
+```
+
+You will now be prompted for a passphrase (if you want to use one).  You will be asked for this once per login session.  Leaving it blank avoids this, but only do that if you know your .ssh files are secure.
+
+Copy the public key to the VPS server from your local machine - you will be prompted again for the server password:
+
+Default: 
+```
+ssh-copy-id -i ~/.ssh/id_ed25519.pub root@<server_ip>
+```
+Defined Filename:
+```
+ssh-copy-id -i ~/.ssh/id_ed25519_<key-label>.pub root@<server_ip>
+```
+
+You should now be able to log in using the key without being prompted for the main server password.
+
+### Removing Password Access
+
+Once you have SSH key access set up it is possible to switch off password access altogether, for an added layer of security particularly when multiple users have access to the server.  
+
+On the VPS server, first check your security settings:
+```
+sshd -T | grep -iE "passwordauthentication|kbdinteractiveauthentication|permitrootlogin"
+```
+
+Edit the config to change the PasswordAuthentication setting to 'no' and remove any preceding '#', then press CTRL+O to write the changes and CTRL+X to exit.
+```
+nano /etc/ssh/sshd_config
+```
+
+Check for any overriding config files:
+```
+grep -ri passwordauthentication /etc/ssh/sshd_config.d/
+```
+
+If any of these files have the setting to 'yes' then use nano as before on each file to change them to 'no'
+```
+nano <full-path-from-grep-output>
+```
+
+Check the setting - it should now output as 'no'
+```
+sshd -T | grep -i passwordauthentication
+```
+
+Finally test the settings work, then restart the SSH service
+```
+sshd -t
+systemctl restart ssh
+```
 
 ## Initial Setup
 ([back to top](#setting-up-the-server))

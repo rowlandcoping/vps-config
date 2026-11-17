@@ -223,7 +223,7 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
     ```
 - Spin up the container, then you are ready to start pointing traffic at it:
     ```bash
-    docker-compose up -d
+    docker compose up -d
     ```
 - Set up daily backups for the new database in crontab.  ensure that the numbers in xx (minutes, between 0 and 59) don't match any other backups for the hour. NB this assumes a clean install where backups have not previously been set:
     ```
