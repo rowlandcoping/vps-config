@@ -5,7 +5,8 @@
 
 [Let's Encrypt](#lets-encrypt)\
 [Fail2Ban](#fail2ban)\
-[LogRotate](#logrotate)
+[LogRotate](#logrotate)\
+[Docker Image Update](#docker-image-update)\
 
 ## Let's Encrypt
 ([back to top](#other-applications))
@@ -173,4 +174,22 @@ There is no backup for logrotate so this needs to be set up manually.
 
 A note on the settings - it's possible to be a lot more granular using this pattern but the layout as it stands should be perfectly adequete for most servers.
 
+## Docker Image Update
 ([back to top](#other-applications))
+
+There is now a script which updates Docker Images weekly to the version specified in their docker compose or Dockerfile.  Whilst this is largely self-sufficient and has a rollback feature in case an update fails, it is recommended to complete this process manually if updating to major versions, especially for critical applications like the database. 
+
+You can update an individual application manually as follows:
+
+```
+$WEBAPPS_ROOT/scripts
+./update-docker-images.sh <main_folder>/<app_folder>
+```
+
+For example if you want to update mysql to a new version you would enter the following:
+
+```
+./update-docker-images.sh shared-services/mysql
+```
+
+Of course you can manually run the script at any time, for example if there are critical security updates that can't wait until the scheduled run.

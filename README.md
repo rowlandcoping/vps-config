@@ -23,11 +23,11 @@
 [DNS Settings](DEPLOY.md#dns-settings)
 
 ## [Wordpress](WORDPRESS.md#wordpress)
-
-[Creating a new Wordpress Site](WORDPRESS.md#creating-a-new-wordpress-site)\
+[Creating a new Wordpress Site on the Server](WORDPRESS.md#creating-a-new-wordpress-site-on-the-server)\
+[Creating a new Wordpress Site Locally](WORDPRESS.md#creating-a-new-wordpress-site)\
 [Exporting a Wordpress Site](WORDPRESS.md#exporting-a-wordpress-site)\
 [Importing a Wordpress Site](WORDPRESS.md#importing-a-wordpress-site)\
-[Deploying to the Server](WORDPRESS.md#deploying-to-the-server)
+[Migrating to the Server](WORDPRESS.md#migrating-to-the-server)
 
 ## [Postfix Mail Server](MAIL.md#postfix-mail-server)
 
@@ -53,6 +53,7 @@
 [Let's Encrypt](OTHER.md#lets-encrypt)\
 [Fail2Ban](OTHER.md#fail2ban)\
 [LogRotate](OTHER.md#logrotate)
+[Docker Image Update](OTHER.md#docker-image-update)
 
 ## Removing Applications / Domains
 

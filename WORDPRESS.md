@@ -5,13 +5,99 @@ Wordpress sites generally have minimal changes between dev and production so it 
 
 ## Contents:
 
-[Creating a new Wordpress Site](#creating-a-new-wordpress-site)\
+[Creating a new Wordpress Site on the Server](#creating-a-new-wordpress-site-on-the-server)\
+[Creating a new Wordpress Site Locally](#creating-a-new-wordpress-site-locally)\
 [Exporting a Wordpress Site](#exporting-a-wordpress-site)\
 [Importing a Wordpress Site](#importing-a-wordpress-site)\
-[Deploying to the Server](#deploying-to-the-server)
+[Migrating to the Server](#migrating-to-the-server)
 
-## Creating a new Wordpress Site
+
+## Creating a new Wordpress Site on the Server
 ([back to top](#wordpress))
+
+Most of this guide was created with the intention Wordpress would be set up like any other site, ie developed locally then deployed on the server when ready.  Given Wordpress is effectively a cloud platform and all the development work takes place within the application itself, this seems unnecessary.  
+
+It is a lot simpler and more practical to deploy to the server on a staging sub-domain, then move the site to its own domain as and when it's required.  I've left the local deployment instructaionds in place because it's useful to have, but this is (mcuh streamlined) best practice going forward.
+
+Note the first steps are identical but I've added them in full here anyhow.
+
+### Set up the site
+
+- Create the site directory on your server in the apps folder.
+    ```
+    $WEBAPPS_ROOT/apps/<site_name>
+    ```
+- Create the .env file in the site directory (see the [.env template](templates/.env.example.wordpress) for wordpress) and then populate it.  See [Utility Commands](SERVER.md#utility-commands) for the command to create a secure password.  Note the database name and user should be unique to other databases in mysql so it's recommended to base them on the site name.  To find the WP_DB_PREFIX in an imported site search wp-config for '$table_prefix' and paste in the result.  For newly created sites this value is always 'wp_'.
+NB both database and user names cannot contain hyphens, SQL does not like this.
+    ```
+    WP_DB_NAME=<site_name>
+    WP_DB_USER=<database_name>_user
+    WP_DB_PASSWORD=<secure_password>
+    WP_DB_HOST=shared-mysql:3306
+    WP_DB_PREFIX=<table_prefix>
+    ```
+- Create the docker-compose.yml file in the folder using [this template](templates/docker-compose_template_wp_prod.yml).
+
+### Create the Database
+
+- Navigate to the scripts directory
+    ```
+    $WEBAPPS_ROOT/scripts
+    ```
+- Run the mysql-create.sh script using the values from the .env file you just created
+    ```
+    ./mysql-create.sh <WP_DB_NAME> <WP_DB_USER> <WP_DB_PASSWORD>
+    ```
+
+### Spin up the Site
+
+In the site directory, start the container:
+    ```
+    docker compose up -d
+    ```
+
+### Set up a Sub-Domain for staging
+
+Before the site can be initialised it needs a url to sit on.  When naming the sub-domain I recommend using the name of the project as the sub-domain for clarity, but equally if you want to secure the sub-domain randomly generated alphanumeric sub-domains might be better so that nobody can stumble upon them.
+
+
+ - Decide what domain you are staging the site on and an appropriate sub-domain in the format:
+    ```
+    <subdomain>.<domain>
+    ```
+ - Go to nginx folder and create conf file for the sub-domain in the conf.d folder, using [this template](templates/nginx_template.conf) and entering the sub-domain you have chosen.
+ - Test nginx settings then restart if they work
+    ```
+    docker exec <nginx_container_name> nginx -t
+    docker exec <nginx_container_name> nginx -s reload
+    ```
+ - Log in to CloudFlare and add a new A record for the sub-domain
+    ```
+    Type: A
+    Name: <subdomain>
+    IPv4 address: <server_IP>
+    Proxy status: Proxied
+    ```
+
+### Initialise the Site
+
+Visit the newly created sub-domain to initialise the site and set up a user.  At this point Wordpress will download all its config files enabling you to take the next step.
+
+- Navigate to the scripts folder, then run the setup script.
+    ```
+    $WEBAPPS_ROOT/scripts
+    ./setup-wp.sh <site_folder>
+    ```
+- This is an optional step, but essential if you want full functionality (eg password reset).  Whilst mail will send at this point, it lands in spam unless the domain is added to postfix.  In order to do this add the following to the SigningTable file in postfix/config:
+    ```
+    *@<subdomain>.<domain> default._domainkey.<domain>
+    ```
+NB: This step will only work if mail is configured on the parent domain.  If it isn't do [this first](MAIL.md#adding-a-new-domain).
+
+## Creating a new Wordpress Site Locally
+([back to top](#wordpress))
+
+These are the steps to follow setting up Wordpress initially on your local machine, should you wish to for whatever reason.
 
 ### Set up the site
 
@@ -169,7 +255,7 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
 - Once the container is running and you are able to log in, remove any spurious plugins - for example anything to do with caching (eg litespeed - this is handled by Cloudflare) or backups (this is handled on the server).
 - If necessary you can then go to settings/permalinks in order to re-create any missing re-write rules.
 
-## Deploying to the Server
+## Migrating to the Server
 ([back to top](#wordpress))
 
 - On your local machine, navigate to the scripts folder, then back up the database using the database backup script (see .env file for the WP_DB_NAME):
@@ -241,6 +327,7 @@ This guide assumes you have the access to a 'wordpress' folder with all the site
     enter
     ctrl-x
     ```
+- If you want password resets etc to land you also need to set up an e-mail relay for the site.  If it's running on its own domain see [adding a new domain](MAIL.md#adding-a-new-domain). If it's just a sub-domain then see [adding a mail relay for sub-domains](MAIL.md#adding-mail-relay-for-sub-domains).
 - In order to complete the deployment you can follow the steps from [Setting up Nameservers](DEPLOY.md#setting-up-nameservers) onwards in the [Serving Applications to the Web](DEPLOY.md) document, which are identical.
 
 ([back to top](#wordpress))
