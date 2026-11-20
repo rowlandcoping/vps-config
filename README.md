@@ -55,10 +55,11 @@
 [LogRotate](OTHER.md#logrotate)
 [Docker Image Update](OTHER.md#docker-image-update)
 
-## Removing Applications / Domains
+## [Removals](REMOVAL.md#removals)
 
-#### - Application Removal Process
-#### - Mail Domain / Mailbox removal process
+[Application Removal Process](REMOVAL.md#application-removal-process)
+[Mail Domain Removal](REMOVAL.md#mail-domain-removal)
+[Mailbox Removal](REMOVAL.md#mailbox-removal)
 
 ## Appendix A
 
