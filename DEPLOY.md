@@ -49,18 +49,17 @@ If you have yet to set up git, do so following [these instructions](SERVER.md#cr
 
 ### Setting up Database Containers in Docker
 
-In order to serve database-based applications (including Wordpress) the first step is to set up database containers.  Three database types (mySQL, postgreSQL, and MongoDB) are set up in the shared-services folder, in folders named mysql, postgres and mongodb respectively.  
+In order to serve database-based applications (including Wordpress) the first step is to set up database containers.  Three database types (mySQL, postgreSQL, and MongoDB) are set up in the shared-services folder, in folders named mysql, postgres and mongodb respectively.
 
-- Populate the .env with a password (depending on the db type):
+If you are setting up the server from scrach and have uploaded the templates then you should have .env.example files already in these folders, alongside docker compose files pinned to the appropriate version.
+
+- Change the filename of .env.example to .env and populate with with a password (depending on the db type).  See [Utility Commands](SERVER.md#utility-commands) for the command to create a secure password:
     ```
     MYSQL_ROOT_PASSWORD=????????
     POSTGRES_PASSWORD=????????
     MONGO_ROOT_PASSWORD=????????
     ```
-- In MongoDB you also need to define an admin username:
-    ```
-    MONGO_ROOT_USERNAME=?????
-    ```
+- Check the file also includes a READY_CMD and in the case of Mongo DB an Admin username.
 - To start a database container navigate to the correct folder, ensure the appropriate docker-compose.yml is present and run:
     ```
     docker compose up -d
