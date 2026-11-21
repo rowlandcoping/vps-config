@@ -51,7 +51,11 @@ If you have yet to set up git, do so following [these instructions](SERVER.md#cr
 
 In order to serve database-based applications (including Wordpress) the first step is to set up database containers.  Three database types (mySQL, postgreSQL, and MongoDB) are set up in the shared-services folder, in folders named mysql, postgres and mongodb respectively.
 
-If you are setting up the server from scrach and have uploaded the templates then you should have .env.example files already in these folders, alongside docker compose files pinned to the appropriate version.
+If you are setting up the server from scrach and have [downloaded the templates](SERVER.md#import-config-templates) then first import the .env.example and docker-compose.yml files to the respective database folders.  You can either specify the database you're setting up or download the whole lot (all):
+```
+$WEBAPPS_ROOT/scripts
+./restore-db-templates.sh <mysql|postgres|mongodb|all>
+```
 
 - Change the filename of .env.example to .env and populate with with a password (depending on the db type).  See [Utility Commands](SERVER.md#utility-commands) for the command to create a secure password:
     ```
